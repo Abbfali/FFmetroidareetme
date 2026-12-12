@@ -15,6 +15,7 @@ namespace WinFormsApp1
 
         Panel[] stansiyaPanelleri;
         int hazirkiIndeks = 0;
+        bool ireliGedir = true; // Qatarın hərəkət istiqaməti (true = H. Aslanova, false = Dərnəgülə)
         double balans = 0.0;
         int umumiSernisin = 0;
         double toplamGelir = 0.0;
@@ -53,28 +54,45 @@ namespace WinFormsApp1
             hazirkiIndeks = 0;
             stansiyaPanelleri[0].BackColor = Color.LimeGreen;
 
-            // Qatarın hərəkət intervalı
+            // Qatarın hərəkət intervalı (1.5 saniyə)
             timerQatar.Interval = 1500;
         }
 
-        // Qatarın stansiyalar üzrə hərəkəti
+        // Qatarın stansiyalar üzrə gediş-gəliş hərəkəti
         private void timerQatar_Tick(object sender, EventArgs e)
         {
+            // Bütün panelləri əvvəlcə boz rəngə qaytarırıq
             for (int i = 0; i < stansiyaPanelleri.Length; i++)
             {
                 stansiyaPanelleri[i].BackColor = Color.LightGray;
             }
 
-            hazirkiIndeks++;
-            if (hazirkiIndeks >= stansiyalar.Length)
+            // İstiqamətə görə indeksi artırırıq və ya azaldırıq
+            if (ireliGedir)
             {
-                hazirkiIndeks = 0;
+                hazirkiIndeks++;
+                if (hazirkiIndeks >= stansiyalar.Length - 1)
+                {
+                    hazirkiIndeks = stansiyalar.Length - 1;
+                    ireliGedir = false; // Son stansiyaya çatdı, indi geri qayıdacaq
+                }
+            }
+            else
+            {
+                hazirkiIndeks--;
+                if (hazirkiIndeks <= 0)
+                {
+                    hazirkiIndeks = 0;
+                    ireliGedir = true; // İlk stansiyaya çatdı, yenidən irəli gedəcək
+                }
             }
 
+            // Qatarın olduğu stansiyanı yaşıl rənglə göstəririk
             stansiyaPanelleri[hazirkiIndeks].BackColor = Color.LimeGreen;
 
+            string istiqamet = ireliGedir ? "H. Aslanov istiqaməti" : "Dərnəgül istiqaməti";
             lblHazirkiStansiya.Text = "Hazırkı stansiya: " + stansiyalar[hazirkiIndeks];
-            lblStatusInfo.Text = "(Qatar " + stansiyalar[hazirkiIndeks] + " stansiyasındadır - Yaşıl rəngdə işarələnib)";
+            lblStatusInfo.Text = "(Qatar " + stansiyalar[hazirkiIndeks] + " stansiyasındadır - " + istiqamet + ")";
         }
 
         // Qatarı başlat
